@@ -200,4 +200,28 @@ npm run dev
 5. В DevTools → Network найдите POST создания, его `201` и `id` в Response; сверяйте тот же ID с интерфейсом и SQL в [acceptance-check.md](docs/acceptance-check.md).
 6. Перезапустите API и обновите список: ID и номер должны сохраниться.
 
-Если порт 5000 занят, задайте свободный порт в launch profile и тот же `VITE_API_BASE_URL` в `.env`, затем внесите этот origin в CORS. Не меняйте порт незаметно: укажите фактическое значение в отчёте.
+#### Если порт 5000 занят
+
+На macOS порт 5000 может быть занят AirPlay Receiver. В этом случае используйте, например, 5081 и синхронно укажите адрес API для двух процессов:
+
+```bash
+cd backend
+dotnet run --urls http://localhost:5081
+```
+
+Во втором терминале запустите frontend с API URL:
+
+```bash
+cd frontend
+VITE_API_BASE_URL=http://localhost:5081 VITE_USE_MOCK=false npm run dev -- --host localhost
+```
+
+Разрешённый CORS origin остаётся адресом frontend (`http://localhost:5173`), поэтому менять CORS при смене только порта API не нужно. Укажите фактические адреса в отчёте.
+
+## Лабораторная работа 13. Предзащита
+
+- Отчёт: [docs/reports/lab-13.md](docs/reports/lab-13.md).
+- Чек-лист повторного прохода критериев и 7-минутного демо: [docs/predefense-check.md](docs/predefense-check.md).
+- Дефекты и ограничения с результатом повторной проверки: [docs/known-defects.md](docs/known-defects.md).
+- Рабочий план пояснительной записки с трассировкой на фактические файлы: [docs/kursovaya-zapiska.md](docs/kursovaya-zapiska.md).
+
