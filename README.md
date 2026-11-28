@@ -49,7 +49,7 @@
 - Адрес `/new` открывает форму создания.
 - Адрес `/login` открывает форму входа.
 - Шапка с меню остается видимой на всех маршрутах.
-- Таблица получает массив через props, источник — `ticketsStore.js`.
+- Таблица получает массив через props; источник — `src/api/tickets.js` начиная с ЛР6, `ticketsStore.js` использовался в ЛР4–5 и оставлен как учебный артефакт.
 
 ## Лабораторная работа 5. Vue: форма и список в памяти
 
@@ -96,8 +96,7 @@ dotnet run
 - Коллекция запросов Postman: [docs/api-collection/cable-tickets.postman_collection.json](docs/api-collection/cable-tickets.postman_collection.json).
 
 Для ЛР8 API работает по адресу `http://localhost:5000`, Swagger — `http://localhost:5000/swagger`.
-Заявки хранятся в памяти процесса и исчезают после перезапуска.
-`GET /health` проверяет только, что процесс отвечает; он не проверяет создание заявки.
+На этапе ЛР8 заявки хранились в памяти. Начиная с ЛР10 EF Core сохраняет их в PostgreSQL; созданная заявка остаётся после перезапуска API. `GET /health` — liveness-проверка процесса, доступность PostgreSQL проверяет `GET /health/ready`.
 
 ## Лабораторная работа 9. PostgreSQL и SQL
 
@@ -136,3 +135,15 @@ dotnet run
 ```
 
 В репозиторий попадает только идентификатор хранилища User Secrets, учётные данные хранятся локально.
+
+## Лабораторная работа 11. Вход и права
+
+- Аутентификация реализована через HTTP-only cookie ASP.NET Core; пароль проверяет `PasswordHasher<AppUser>` и в PostgreSQL хранится только хэш.
+- Гость получает `401`, аутентифицированный пользователь без нужной роли или с чужой заявкой — `403`.
+- Матрица действий: [docs/role-matrix.md](docs/role-matrix.md).
+- Отчёт: [docs/reports/lab-11.md](docs/reports/lab-11.md).
+- `frontend/.env.example` по умолчанию направляет запросы в API; mock включается только через `VITE_USE_MOCK=true`.
+
+Учебные учётные записи: `dispatcher.demo` / `Dispatcher123!`, `electrician.demo` / `Electrician123!`, `manager.demo` / `Manager123!`. Эти пароли предназначены только для локальной БД.
+
+Для примера локальной конфигурации см. [backend/appsettings.Development.json.example](backend/appsettings.Development.json.example); реальную строку подключения храните в User Secrets.

@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { getTickets } from '../api/tickets'
 import TicketTable from '../components/TicketTable.vue'
+import { ApiError } from '../api/client'
 
 //loading, empty, data, error
 const screen = ref('loading')
@@ -20,8 +21,12 @@ async function loadTickets() {
     }
   } catch (error) {
     screen.value = 'error'
-    if (error.message.includes('500')) {
+    if (error instanceof ApiError && error.status >= 500) {
       errorMessage.value = 'Сервер не смог обработать запрос'
+    } else if (error instanceof ApiError && error.status === 401) {
+      errorMessage.value = 'Войдите в систему, чтобы посмотреть заявки'
+    } else if (error instanceof ApiError) {
+      errorMessage.value = error.message
     } else {
       errorMessage.value = 'Нет связи с сервером'
     }

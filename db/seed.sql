@@ -5,10 +5,12 @@ INSERT INTO network_sites (id, name) VALUES
     (2, 'Северный участок — Север-3')
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 
-INSERT INTO users (id, login, role) VALUES
-    (1, 'dispatcher.demo', 'Dispatcher'),
-    (2, 'electrician.demo', 'Electrician')
-ON CONFLICT (id) DO UPDATE SET login = EXCLUDED.login, role = EXCLUDED.role;
+INSERT INTO users (id, login, role, password_hash) VALUES
+    (1, 'dispatcher.demo', 'Dispatcher', 'AQAAAAIAAYagAAAAECnf/c4biJBN7xja/Qpy/QRgTnchYdkglqX4K4A0JgN8wHRseFgi+m7wNaxAnMSATA=='),
+    (2, 'electrician.demo', 'Electrician', 'AQAAAAIAAYagAAAAEBxEpdoMCD0zdKvY5PDisZZsgsoC8jHVQmdkt7HNUgd2Ze6VAilYKHOK4tZ246IC+Q=='),
+    (3, 'manager.demo', 'Manager', 'AQAAAAIAAYagAAAAEHQnMPSqIKlyjx59/jylqjIXUneolIfMPCBTaRY48PhmtIJy5xKSn9uYAM8rL7jNmw==')
+ON CONFLICT (id) DO UPDATE SET login = EXCLUDED.login, role = EXCLUDED.role,
+    password_hash = EXCLUDED.password_hash;
 
 INSERT INTO cable_tickets (
     id, number, title, description, site_id, status, created_at,
@@ -42,3 +44,6 @@ SELECT setval(pg_get_serial_sequence('users', 'id'),
               (SELECT MAX(id) FROM users), true);
 SELECT setval(pg_get_serial_sequence('cable_tickets', 'id'),
               (SELECT MAX(id) FROM cable_tickets), true);
+SELECT setval('cable_tickets_number_seq', GREATEST(
+              COALESCE((SELECT MAX(substring(number FROM '[0-9]+$')::bigint) FROM cable_tickets), 100),
+              100), true);

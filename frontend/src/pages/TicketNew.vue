@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { createTicket } from '../api/tickets'
+import { ApiError } from '../api/client'
 
 const router = useRouter()
 
@@ -49,9 +50,13 @@ async function onCreate() {
     
     router.push('/')
   } catch (err) {
-    if (err.message.includes('400')) {
-      error.value = 'Проверьте поля'
-    } else if (err.message.includes('500')) {
+    if (err instanceof ApiError && err.status === 400) {
+      error.value = err.details?.detail || err.details?.title || err.message || 'Проверьте поля'
+    } else if (err instanceof ApiError && err.status === 401) {
+      error.value = 'Сессия завершилась. Войдите в систему снова.'
+    } else if (err instanceof ApiError && err.status === 403) {
+      error.value = 'У вашей роли нет права создавать заявки'
+    } else if (err instanceof ApiError && err.status >= 500) {
       error.value = 'Сервер не смог обработать запрос'
     } else {
       error.value = 'Нет связи с сервером'

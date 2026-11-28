@@ -11,11 +11,21 @@
   ],
   "item": [
     {
+      "name": "00 Login dispatcher",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"dispatcher.demo\",\n  \"password\": \"Dispatcher123!\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
       "name": "01 POST create — 201",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "const ticket = pm.response.json();", "pm.test('server assigned id, number and New status', () => { pm.expect(ticket.id).to.be.a('number'); pm.expect(ticket.number).to.be.a('string'); pm.expect(ticket.status).to.eql('New'); });", "pm.collectionVariables.set('ticketId', ticket.id);"] } }],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "1" }],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": { "mode": "raw", "raw": "{\n  \"title\": \"Обрыв кабеля на участке Москва-Замоскворечье\",\n  \"siteId\": 1,\n  \"description\": \"Повреждение магистрального кабеля, требуется выезд бригады\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/cable-tickets"
       }
@@ -46,13 +56,33 @@
       "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/cable-tickets/{{ticketId}}" }
     },
     {
+      "name": "04c Login electrician",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"electrician.demo\",\n  \"password\": \"Electrician123!\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
       "name": "05 PATCH status without assignee — 409",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }],
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "{{electricianId}}" }],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": { "mode": "raw", "raw": "{\n  \"status\": \"InProgress\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/cable-tickets/{{ticketId}}/status"
+      }
+    },
+    {
+      "name": "05b Login dispatcher",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"dispatcher.demo\",\n  \"password\": \"Dispatcher123!\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
       }
     },
     {
@@ -60,9 +90,19 @@
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK and assignee saved', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().assigneeUserId).to.eql(Number(pm.collectionVariables.get('electricianId'))); });"] } }],
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "1" }],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": { "mode": "raw", "raw": "{\n  \"assigneeUserId\": {{electricianId}}\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/cable-tickets/{{ticketId}}/assignee"
+      }
+    },
+    {
+      "name": "06b Login electrician",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"electrician.demo\",\n  \"password\": \"Electrician123!\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/api/auth/login"
       }
     },
     {
@@ -70,7 +110,7 @@
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK and status InProgress', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('InProgress'); });"] } }],
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "{{electricianId}}" }],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": { "mode": "raw", "raw": "{\n  \"status\": \"InProgress\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/cable-tickets/{{ticketId}}/status"
       }
@@ -80,7 +120,7 @@
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK and status Closed', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('Closed'); });"] } }],
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-User-Id", "value": "{{electricianId}}" }],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": { "mode": "raw", "raw": "{\n  \"status\": \"Closed\"\n}", "options": { "raw": { "language": "json" } } },
         "url": "{{baseUrl}}/api/cable-tickets/{{ticketId}}/status"
       }

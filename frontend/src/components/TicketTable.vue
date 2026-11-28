@@ -2,6 +2,13 @@
 defineProps({
   items: { type: Array, required: true }
 })
+
+const statusLabels = {
+  New: 'Новая',
+  InProgress: 'В работе',
+  Closed: 'Закрыта',
+  Cancelled: 'Отменена',
+}
 </script>
 
 <template>
@@ -10,7 +17,8 @@ defineProps({
       <tr>
         <th>Номер</th>
         <th>Тема</th>
-        <th>Участок (siteId)</th>
+        <th>Участок</th>
+        <th>Описание</th>
         <th>Статус</th>
       </tr>
     </thead>
@@ -18,8 +26,9 @@ defineProps({
       <tr v-for="item in items" :key="item.id">
         <td>{{ item.number }}</td>
         <td>{{ item.title }}</td>
-        <td>{{ item.siteId }}</td>
-        <td>{{ item.status }}</td>
+        <td>{{ item.siteName || item.siteId }}</td>
+        <td>{{ item.description }}</td>
+        <td>{{ statusLabels[item.status] || item.status }}</td>
       </tr>
     </tbody>
   </table>

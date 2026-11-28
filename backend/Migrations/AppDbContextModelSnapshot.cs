@@ -33,12 +33,18 @@ namespace backend.Migrations
 
                     b.Property<string>("Login")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("login");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
 
                     b.Property<string>("Role")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
                         .HasColumnName("role");
 
                     b.HasKey("Id");
@@ -48,7 +54,7 @@ namespace backend.Migrations
 
                     b.ToTable("users", null, t =>
                         {
-                            t.HasCheckConstraint("users_role_check", "role IN ('Dispatcher', 'Electrician')");
+                            t.HasCheckConstraint("users_role_check", "role IN ('Dispatcher', 'Electrician', 'Manager')");
                         });
                 });
 
@@ -63,7 +69,8 @@ namespace backend.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
                     b.HasKey("Id");
@@ -105,8 +112,11 @@ namespace backend.Migrations
 
                     b.Property<string>("Number")
                         .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("number");
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("number")
+                        .HasDefaultValueSql("'КБ-' || nextval('cable_tickets_number_seq')::text");
 
                     b.Property<int>("SiteId")
                         .HasColumnType("integer")
@@ -114,7 +124,8 @@ namespace backend.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
                         .HasColumnName("status");
 
                     b.Property<string>("Title")
@@ -126,6 +137,10 @@ namespace backend.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssigneeUserId");
+
+                    b.HasIndex("CreatedAt")
+                        .IsDescending()
+                        .HasDatabaseName("cable_tickets_created_at_idx");
 
                     b.HasIndex("CreatedByUserId");
 
@@ -150,22 +165,28 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.Models.Ticket", b =>
                 {
-                    b.HasOne("backend.Models.AppUser", null)
+                    b.HasOne("backend.Models.AppUser", "AssigneeUser")
                         .WithMany()
                         .HasForeignKey("AssigneeUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("backend.Models.AppUser", null)
+                    b.HasOne("backend.Models.AppUser", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("backend.Models.NetworkSite", null)
+                    b.HasOne("backend.Models.NetworkSite", "Site")
                         .WithMany()
                         .HasForeignKey("SiteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("AssigneeUser");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Site");
                 });
 #pragma warning restore 612, 618
         }
