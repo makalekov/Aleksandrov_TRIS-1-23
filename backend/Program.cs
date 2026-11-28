@@ -77,7 +77,7 @@ app.MapGet("/info", () => Results.Ok(new
 {
     app = "CableTickets API",
     environment = app.Environment.EnvironmentName,
-    lab = "ЛР7–11: API заявок с PostgreSQL и ролевым доступом"
+    lab = "ЛР7–12: API заявок с PostgreSQL и ролевым доступом"
 })).AllowAnonymous();
 
 app.MapControllers();

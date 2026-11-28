@@ -147,3 +147,57 @@ dotnet run
 Учебные учётные записи: `dispatcher.demo` / `Dispatcher123!`, `electrician.demo` / `Electrician123!`, `manager.demo` / `Manager123!`. Эти пароли предназначены только для локальной БД.
 
 Для примера локальной конфигурации см. [backend/appsettings.Development.json.example](backend/appsettings.Development.json.example); реальную строку подключения храните в User Secrets.
+
+## Лабораторная работа 12. Сквозная сборка
+
+- Отчёт: [docs/reports/lab-12.md](docs/reports/lab-12.md).
+- Приёмочный чек-лист трёх критериев ЛР1: [docs/acceptance-check.md](docs/acceptance-check.md).
+- Известные дефекты: [docs/known-defects.md](docs/known-defects.md).
+- Backend по умолчанию работает на `http://localhost:5000`, Vue — на `http://localhost:5173`, PostgreSQL — на `localhost:5432`.
+
+### Версии и подготовка чистого окружения
+
+- Node.js: проверено на `26.12.0`; допустимая версия указана в `frontend/package.json` (`22.18+` либо `24.12+`).
+- .NET SDK: проверено на `10.0.402`; backend нацелен на `net10.0`.
+- PostgreSQL: проверено на `18.6`.
+- Установите `dotnet-ef` версии `10.0.0`, если инструмент ещё не установлен: `dotnet tool install --global dotnet-ef --version 10.0.0`.
+
+Создайте пустую БД (если локальная роль PostgreSQL отличается, укажите пользователя с правом создания БД):
+
+```bash
+createdb -U ВАШ_ПОЛЬЗОВАТЕЛЬ course_tickets
+```
+
+Настройте секрет и примените миграции:
+
+```bash
+cd backend
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_tickets;Username=ВАШ_ПОЛЬЗОВАТЕЛЬ;Password=ВАШ_ПАРОЛЬ"
+dotnet ef database update
+psql -d course_tickets -U ВАШ_ПОЛЬЗОВАТЕЛЬ -f ../db/seed.sql
+dotnet run
+```
+
+Не переносите строку подключения в Git. Миграции создают схему; `seed.sql` добавляет демонстрационные участки и пользователей.
+
+Во втором терминале:
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Откройте `http://localhost:5173`. Cookie-вход требует credentials; API разрешает конкретные origin `http://localhost:5173` и `http://127.0.0.1:5173`. `VITE_USE_MOCK=false`, `VITE_API_BASE_URL=http://localhost:5000` должны совпадать с адресом API. Проверка PostgreSQL: `http://localhost:5000/health/ready`.
+
+### Сквозной сценарий приёмки
+
+1. Войдите `dispatcher.demo` / `Dispatcher123!`.
+2. Нажмите «Создать», выберите участок, заполните тему и описание. На странице списка сохраните показанные `id` и `number`.
+3. В строке этой заявки выберите `electrician.demo` и нажмите «Назначить».
+4. Выйдите и войдите `electrician.demo` / `Electrician123!`; в списке будет назначенная заявка. Нажмите «В работу».
+5. В DevTools → Network найдите POST создания, его `201` и `id` в Response; сверяйте тот же ID с интерфейсом и SQL в [acceptance-check.md](docs/acceptance-check.md).
+6. Перезапустите API и обновите список: ID и номер должны сохраниться.
+
+Если порт 5000 занят, задайте свободный порт в launch profile и тот же `VITE_API_BASE_URL` в `.env`, затем внесите этот origin в CORS. Не меняйте порт незаметно: укажите фактическое значение в отчёте.

@@ -1,7 +1,7 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { createTicket } from '../api/tickets'
+import { createTicket, getNetworkSites } from '../api/tickets'
 import { ApiError } from '../api/client'
 
 const router = useRouter()
@@ -14,6 +14,18 @@ const form = ref({
 
 const error = ref('')
 const isSubmitting = ref(false)
+const sites = ref([])
+const isLoadingSites = ref(true)
+
+onMounted(async () => {
+  try {
+    sites.value = await getNetworkSites()
+  } catch {
+    error.value = 'Не удалось загрузить справочник участков'
+  } finally {
+    isLoadingSites.value = false
+  }
+})
 
 async function onCreate() {
   if (isSubmitting.value) return // Защита от двойного клика
@@ -78,8 +90,11 @@ async function onCreate() {
       </div>
 
       <div class="field">
-        <label for="siteId">Номер участка</label>
-        <input id="siteId" v-model.number="form.siteId" type="number" min="1" :disabled="isSubmitting" />
+        <label for="siteId">Участок сети</label>
+        <select id="siteId" v-model.number="form.siteId" :disabled="isSubmitting || isLoadingSites">
+          <option :value="null">{{ isLoadingSites ? 'Загружаем участки…' : 'Выберите участок' }}</option>
+          <option v-for="site in sites" :key="site.id" :value="site.id">{{ site.name }}</option>
+        </select>
       </div>
 
       <div class="field">
@@ -100,7 +115,7 @@ async function onCreate() {
 form { display: flex; flex-direction: column; gap: 1rem; max-width: 400px; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; }
 label { font-weight: 600; }
-input, textarea { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+input, textarea, select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
 button { padding: 0.5rem; cursor: pointer; }
 button:disabled { background: #eee; cursor: not-allowed; }
 .error { color: red; font-size: 0.9rem; margin: 0; }

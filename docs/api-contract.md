@@ -9,6 +9,8 @@
 | POST /api/auth/login | login, password | 200, HTTP-only cookie | 401 |
 | POST /api/auth/logout | — | 204, cookie очищена | 401 |
 | GET /api/auth/me | — | 200, текущий пользователь | 401 |
+| GET /api/network-sites | — | 200, список участков для формы | 401 |
+| GET /api/users/electricians | — | 200, список исполнителей для диспетчера | 401, 403 |
 | GET /api/cable-tickets?assigneeUserId={id} | — | 200, массив (у диспетчера/руководителя фильтр; электромонтёру — только свои) | 401 |
 | GET /api/cable-tickets/{id} | — | 200, объект | 401, 403, 404 |
 | POST /api/cable-tickets | title, siteId, description | 201, id, number, status: New | 400, 401, 403 |

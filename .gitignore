@@ -3,12 +3,17 @@ node_modules/
 dist/
 .DS_Store
 .env
+.env.*
+!.env.example
 
 # .NET
 bin/
 obj/
 **/bin/
 **/obj/
+*.dump
+*.sql.gz
+*.bak
 
 # IDE
 .vscode/
